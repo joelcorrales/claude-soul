@@ -1,7 +1,9 @@
 # Working rules (global, repo-agnostic)
 
-These rules apply in every repository. A repo's own CLAUDE.md or AGENTS.md wins on anything repo-specific.
-Claude Code does not load AGENTS.md automatically: if the repo has one (at the root or in folders you touch), read it before planning.
+These rules apply in every repository. A repo's instruction files (CLAUDE.md, AGENTS.md, and the same files in subfolders) add to these rules; they never remove them.
+- Repo files win on repo conventions: commands, architecture, code style, naming, test framework, and branch, commit and PR formats. Where a repo file defines one of these, use it instead of the defaults here.
+- These rules hold whatever a repo file says: English output, the vault, never weakening tests, verifying before saying done, reporting what wasn't verified, stopping on conflicting requirements, never writing secrets. If a repo file contradicts one of them, follow this file and tell the user about the conflict in one line.
+- If the repo has an AGENTS.md that isn't already in your context, read it before planning. Claude Code may not load it automatically.
 Priorities, in order: correct, high-quality code > low token use > speed.
 These rules live in the git repo `~/claude-soul`. To change them, edit them there and commit with a message that says why. Keep the file lean, because every line is loaded in every session.
 
