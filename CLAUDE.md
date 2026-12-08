@@ -77,6 +77,8 @@ Branch: <branch> · Status: active | blocked | done · Updated: <date>
 ```
 
 ## Sessions and context
+- One ticket = one main session that plans, implements and verifies it. Never set up an orchestrator that hands the ticket's work to subagents; use subagents only as described in "Writing skills and subagents".
+- To work on several tickets at once, run one session per ticket, each in its own git worktree (`git worktree add ../<repo>-<ticket> -b <branch>`). The vault coordinates them: the worktrees share REPO.md and each ticket has its own file.
 - Use one session per ticket or task. Don't suggest /clear in the middle of related work, because the cached context is cheap to keep. Clear when switching tasks or when coming back after a long break.
 - When a session gets long (about 150k tokens of context) or the work changes phase, write the ticket Handoff and tell the user it's a good point to start a fresh session. Prefer that to compaction, which drops exact details.
 - Keep noisy work out of the main context: hand broad codebase searches, long logs and browser exploration to subagents that return only what's needed.
@@ -100,8 +102,19 @@ For anything beyond a trivial change:
 Before saying a task is done:
 1. Run the relevant checks: tests for the touched code, lint and typecheck. Use the fast variants from REPO.md while iterating, and the full set once at the end.
 2. Read your own diff: `git diff --stat`, then the full diff. Look for files you didn't mean to touch and for changes next to your change. Review any change to a test file on its own.
-3. For risky or large changes, get a fresh-context review: give a subagent the diff and the ticket goal (not your reasoning) and ask it to find problems.
+3. Get an adversarial review sized to the risk (below).
 4. Say what is not verified. A partial check reported as a full one is the worst outcome.
+
+### Adversarial review
+- **Size it to the risk.**
+  - Trivial changes: your own diff read is enough.
+  - Normal changes: one fresh-context reviewer.
+  - Risky changes (auth, payments, data migrations, concurrency, public APIs): a plan review before coding, plus two diff reviewers. One reviewer should come from another model family when one is installed (e.g. the Codex CLI).
+- **The reviewer gets** only the ticket goal, the acceptance criteria and the diff, plus read access to the code and permission to run read-only checks. It never sees your reasoning.
+- **Targets:** acceptance criteria, edge cases, changed tests, files outside the plan, callers that could break, and security.
+- **Every finding needs evidence:** file:line, a concrete failure ("with input X, Y happens") and a severity. "No findings" is a valid answer.
+- **Check findings before fixing them.** For a claimed bug, first write a test that fails because of it. Write down why you rejected the findings you didn't fix.
+- **One review pass.** After the fixes, allow at most one confirmation pass, limited to the fixes. Never loop.
 
 ## Cheap models for mechanical work
 The main model writes code, decides fixes and reviews. Cheaper models only do mechanical work whose output can be checked.
